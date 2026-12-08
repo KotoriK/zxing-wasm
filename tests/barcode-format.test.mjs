@@ -109,3 +109,39 @@ test('decoded Barcode exposes its format flag', async () => {
     barcodes.delete()
     reader.delete()
 })
+
+test('the rebuilt reader and writer round-trip PDF417', async () => {
+    const [{ default: readerInit }, { default: writerInit }] = await Promise.all([
+        import('../wasm-out/reader/zxing_reader.js'),
+        import('../wasm-out/writer/zxing_writer.js')
+    ])
+    const [readerModule, writerModule] = await Promise.all([readerInit(), writerInit()])
+    assert.match(readerModule.DESCR, /^ZXing 3\.2\.1\b/)
+    assert.match(writerModule.DESCR, /^ZXing 3\.2\.1\b/)
+
+    const payload = 'PDF417 upstream check: 0123456789'
+    const image = writerModule.writeBarcodeToImage(
+        payload, writerModule.WriterBarcodeFormat.PDF417, '', 4, 0, false, true
+    )
+    const reader = new readerModule.Reader(
+        image.width, image.height, readerModule.BarcodeFormat.PDF417
+    )
+    try {
+        readerModule.HEAPU8.set(image.data, reader.getBufOffset())
+        const barcodes = reader.read()
+        try {
+            assert.equal(barcodes.size(), 1)
+            const barcode = barcodes.get(0)
+            try {
+                assert.equal(barcode.format, readerModule.BarcodeFormat.PDF417)
+                assert.equal(readerModule.getBarcodeText(barcode), payload)
+            } finally {
+                barcode.delete()
+            }
+        } finally {
+            barcodes.delete()
+        }
+    } finally {
+        reader.delete()
+    }
+})
