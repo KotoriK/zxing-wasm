@@ -116,8 +116,8 @@ test('the rebuilt reader and writer round-trip PDF417', async () => {
         import('../wasm-out/writer/zxing_writer.js')
     ])
     const [readerModule, writerModule] = await Promise.all([readerInit(), writerInit()])
-    assert.match(readerModule.DESCR, /^ZXing 3\.2\.1\b/)
-    assert.match(writerModule.DESCR, /^ZXing 3\.2\.1\b/)
+    assert.match(readerModule.DESCR, /^ZXing 3\.2\.2\b/)
+    assert.match(writerModule.DESCR, /^ZXing 3\.2\.2\b/)
 
     const payload = 'PDF417 upstream check: 0123456789'
     const image = writerModule.writeBarcodeToImage(

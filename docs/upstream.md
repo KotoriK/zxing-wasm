@@ -1,11 +1,8 @@
 # Updating ZXing-C++
 
-The native dependency is the `upstream/zxing-cpp` submodule. The current
-pin is ZXing-C++ 3.2.1 plus the upstream
-[PDF417 regression fix](https://github.com/zxing-cpp/zxing-cpp/commit/035b45d08a54843deaf1122f932df4f08360e2af).
-Do not reset the submodule to the 3.2.1 tag alone:
-[upstream issue #1205](https://github.com/zxing-cpp/zxing-cpp/issues/1205)
-describes an exception during ordinary scanning of damaged PDF417 symbols.
+The native dependency is the `upstream/zxing-cpp` submodule. It is pinned to
+[ZXing-C++ v3.2.2](https://github.com/zxing-cpp/zxing-cpp/releases/tag/v3.2.2),
+which includes the PDF417 regression fix previously pinned on top of v3.2.1.
 
 After changing the gitlink, initialize the nested Zint submodule and rebuild
 with the version in `.emscripten-version`:
